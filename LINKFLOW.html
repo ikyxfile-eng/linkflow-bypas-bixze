@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff2e88">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="LINKFLOW">
+<meta name="apple-mobile-web-app-title" content="LINKFLOW">
+<title>LINKFLOW - BYPASS - BIXZE</title>
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<style>
+:root{--ink:#17121f;--pink:#ff2e88;--yellow:#ffd60a;--cyan:#22d3ee;--lime:#a3e635}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#ff2e88}
+body{min-height:100dvh;overflow-x:hidden;color:var(--ink);font:600 13px 'Lilita One',system-ui,sans-serif;background:repeating-conic-gradient(from 0deg at 50% 90px,#ff2e88 0 10deg,#ff4d9d 10deg 20deg);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+main{width:min(440px,100%);margin:auto;padding:max(28px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+h1{font:900 clamp(34px,11vw,52px)/1.15 'Lilita One',sans-serif;text-align:center;color:var(--yellow);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);transform:rotate(-3deg);animation:pop .6s cubic-bezier(.2,.9,.3,1.6)}
+.sub{width:fit-content;max-width:100%;margin:12px auto 18px;padding:6px 14px;background:#fff;border:3px solid var(--ink);border-radius:30px;text-align:center}
+section{background:#fff;border:4px solid var(--ink);border-radius:26px;padding:16px;box-shadow:8px 8px 0 var(--ink)}
+.row{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+#remainToken{background:var(--lime);border:2px solid var(--ink);border-radius:20px;padding:1px 10px}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.svc,.mini,.act,#joinChannelBtn,#bypassBtn{font:700 12px 'Lilita One',sans-serif;color:var(--ink);border:3px solid var(--ink);border-radius:16px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.svc{min-width:0;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--yellow);animation:pop .5s cubic-bezier(.2,.9,.3,1.6) backwards}
+.svc:nth-child(even){background:var(--cyan)}
+.svc:nth-child(2){animation-delay:.05s}.svc:nth-child(3){animation-delay:.1s}.svc:nth-child(4){animation-delay:.15s}.svc:nth-child(5){animation-delay:.2s}.svc:nth-child(6){animation-delay:.25s}
+.svc svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.svc[aria-pressed="true"]{background:var(--pink);color:#fff;transform:rotate(-3deg) scale(1.06)}
+.svc:active,.mini:active,.act:active,#joinChannelBtn:active,#bypassBtn:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible,a:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+.wave{display:none}
+.field{display:flex;align-items:center;gap:8px;height:56px;padding:0 8px 0 14px;border:3px solid var(--ink);border-radius:18px}
+.field:focus-within{box-shadow:0 0 0 4px var(--cyan)}
+input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:600 15px 'Lilita One',sans-serif;-webkit-user-select:text;user-select:text}
+.mini,.act{background:var(--yellow);padding:8px 12px}
+#bypassBtn{width:100%;min-height:60px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--lime);border-radius:40px;font:900 30px 'Lilita One',sans-serif;letter-spacing:2px}
+#bypassBtn:disabled{cursor:wait;opacity:.7}
+#spinner{display:none;width:20px;height:20px;border:4px solid #0003;border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;scale:.6}}
+.result,.error,.limit-box{display:none;margin-top:18px;padding:14px;border:3px solid var(--ink);border-radius:18px;animation:pop .4s}
+.result{background:#e9ffc2}
+#resultUrl{word-break:break-all;margin:8px 0 14px;-webkit-user-select:text;user-select:text}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.error{background:#ffd9e8;word-break:break-word}
+.limit-box{text-align:center;background:#fff3b0}
+#countdown{display:block;font:900 44px 'Lilita One',sans-serif;letter-spacing:3px;margin:4px 0 10px}
+#joinChannelBtn{display:inline-block;background:var(--cyan);padding:9px 16px;text-decoration:none}
+#dlProgress{display:none;margin-top:12px;height:12px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+#dlBar{height:100%;width:0;background:var(--pink)}
+#dlStatus{display:none;margin-top:8px;text-align:center}
+/* polesan POP */
+body{background:radial-gradient(#fff5 2px,transparent 2.5px) 0 0/18px 18px,linear-gradient(#ff2e88,#8b3dff) fixed}
+h1{font-size:clamp(46px,15vw,68px);letter-spacing:2px;text-shadow:4px 4px 0 var(--cyan),8px 8px 0 var(--ink)}
+.sub{position:relative;margin:18px auto 30px;box-shadow:4px 4px 0 var(--ink);transform:rotate(1.5deg)}
+section{position:relative;padding:22px 14px 18px;background:#fff8e7}
+section::before{content:"";position:absolute;top:-24px;right:-6px;width:62px;height:62px;display:grid;place-items:center;font-size:18px;background:var(--yellow);border:3px solid var(--ink);border-radius:50%;transform:rotate(12deg);box-shadow:3px 3px 0 var(--ink)}
+.row{align-items:center;padding-right:44px}
+.services{gap:12px;margin-bottom:20px}
+.svc{position:relative;overflow:visible;height:96px;border-radius:20px;box-shadow:0 6px 0 var(--ink)}
+.svc:nth-child(3n+1){background:var(--yellow)}.svc:nth-child(3n+2){background:var(--cyan)}.svc:nth-child(3n){background:var(--lime)}
+.svc[aria-pressed="true"]{background:var(--pink)}
+.svc[aria-pressed="true"]::after{content:"✓";position:absolute;top:-9px;right:-7px;width:24px;height:24px;display:grid;place-items:center;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:50%;font:900 13px system-ui}
+.field{background:#fff;box-shadow:inset 0 4px 0 #0001}
+#bypassBtn{min-height:66px;margin-top:18px;background:var(--pink);color:#fff;text-shadow:2px 2px 0 var(--ink);box-shadow:0 7px 0 var(--ink)}
+.result,.error,.limit-box{box-shadow:5px 5px 0 var(--ink)}
+section::before{background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 8v2.5M14 9.5q1.750-1.800 3.500 0M6.500 14.500q5.500 6 11 0'/%3E%3C/svg%3E") center/44px no-repeat}
+#dots{display:flex;justify-content:center;gap:12px;margin-top:18px}
+#dots i{width:18px;height:18px;border:3px solid var(--ink);border-radius:50%;background:#fff}
+#dots i.on{background:var(--lime);box-shadow:0 3px 0 var(--ink)}
+section[data-mood="load"]::before{background-color:var(--cyan);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M8 8v2M16 8v2M12 14a2 2.500 0 1 0 .100 0'/%3E%3C/svg%3E");animation:spin 1s linear infinite}
+section[data-mood="ok"]::before{background-color:var(--lime);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 10q2-3 4 0M14 10q2-3 4 0M6 14q6 8 12 0z'/%3E%3C/svg%3E")}
+section[data-mood="fail"]::before{background-color:#ff9ac2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 7l3 3M10 7l-3 3M14 7l3 3M17 7l-3 3M7 18q5-6 10 0'/%3E%3C/svg%3E")}
+h1 span{display:inline-block;animation:wavy 1.6s ease-in-out calc(var(--i) * .1s) infinite}
+@keyframes wavy{0%,60%,100%{translate:0 0}30%{translate:0 -12px}}
+.result{position:relative;animation:jump .7s ease-out}
+@keyframes jump{0%{opacity:0;transform:translateY(40px) scale(.7)}45%{opacity:1;transform:translateY(-14px) scale(1.04)}70%{transform:translateY(5px) scale(.98)}100%{transform:none}}
+.result::after{content:"";position:absolute;top:-22px;right:-4px;width:52px;height:52px;border:3px solid var(--ink);border-radius:50%;rotate:-12deg;background:var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/30px no-repeat;animation:stamp .35s ease-in .45s backwards}
+@keyframes stamp{from{opacity:0;scale:2.6}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.svc{height:92px;font-weight:800;font-size:11px}
+.svc .logo{width:40px;height:40px;display:grid;place-items:center;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:12px}
+.logo img{width:28px;height:28px;border-radius:6px}
+*{font-synthesis:none;letter-spacing:.3px}
+body,input{font-size:15px}
+.svc{font-size:12px}
+@media (max-width:360px){.svc{font-size:10.5px}}
+</style>
+</head>
+<body>
+<main>
+  <h1 aria-label="LINKFLOW"><span aria-hidden="true" style="--i:0">L</span><span aria-hidden="true" style="--i:1">I</span><span aria-hidden="true" style="--i:2">N</span><span aria-hidden="true" style="--i:3">K</span><span aria-hidden="true" style="--i:4">F</span><span aria-hidden="true" style="--i:5">L</span><span aria-hidden="true" style="--i:6">O</span><span aria-hidden="true" style="--i:7">W</span></h1>
+  <p class="sub">Pilih layanan, tempel link, lalu bypass.</p>
+  <section>
+    <div class="row"><span>3x per layanan</span><span id="remainToken"></span></div>
+    <div class="services" id="services" role="group" aria-label="Pilih layanan"></div>
+    <div class="field">
+      <input id="urlInput" type="url" aria-label="Link pendek" autocomplete="off" inputmode="url">
+      <button type="button" class="mini" id="pasteBtn">Tempel</button>
+      <button type="button" class="mini" id="clearBtn" hidden>Hapus</button>
+    </div>
+    <button type="button" id="bypassBtn"><span id="spinner"></span><span id="btnText">Bypass</span><span id="btnArrow" hidden></span></button>
+    <div id="dots" role="img"></div>
+    <div class="limit-box" id="limitBox">
+      <strong>Jatah layanan ini sudah habis</strong>
+      <p>Pilih layanan lain, atau tunggu reset dalam</p>
+      <b id="countdown">20:00:00</b>
+      <a id="joinChannelBtn" href="#" target="_blank" rel="noopener noreferrer">Join Saluran Admin</a>
+    </div>
+    <div class="error" id="errorBox" role="alert"></div>
+    <div class="result" id="resultBox">
+      <strong>Link tujuan</strong>
+      <p id="resultUrl"></p>
+      <div class="actions">
+        <button type="button" class="act" id="copyBtn">Salin Link</button>
+        <button type="button" class="act" id="openBtn">Buka Link</button>
+        <button type="button" class="act" id="downloadBtn">Download</button>
+        <button type="button" class="act" id="shareBtn">Bagikan</button>
+      </div>
+      <div id="dlProgress"><div id="dlBar"></div></div>
+      <div id="dlStatus"></div>
+    </div>
+  </section>
+</main>
+<script>
+const API_BASE = "https://api.fruatre.my.id/api/bypass/";
+const SERVICES = [
+  { domain: "move2link.co", name: "Move2Link",   path: "move2link.ts", icon: "M2", color: "#00f0ff", sample: "https://move2link.co/..." },
+  { domain: "sub2unlock.com", name: "Sub2Unlock",  path: "sub2unlock",   icon: "S2", color: "#ff2bd6", sample: "https://sub2unlock.com/..." },
+  { domain: "link2unlock.com", name: "Link2Unlock", path: "link2unlock",  icon: "L2", color: "#ffb000", sample: "https://link2unlock.com/..." },
+  { name: "Unshorten",   path: "unshorten",    icon: "UN", color: "#4d7cff", sample: "https://bit.ly/..." },
+  { domain: "linkvertise.com", name: "Linkvertise", path: "linkvertise",  icon: "LV", color: "#ff5e3a", sample: "https://linkvertise.com/..." },
+  { domain: "rekonise.com", name: "Rekonise",    path: "rekonise",     icon: "RK", color: "#b967ff", sample: "https://rekonise.com/..." }
+];
+let service = SERVICES[0];
+const DAILY_LIMIT = 3;
+const LIMIT_KEY = "lf-bypass-limit";
+const RESET_MS = 20 * 60 * 60 * 1000;
+const ADMIN_CHANNEL_URL = "https://whatsapp.com/channel/0029VbBwJjf2Jl8KqgzHPv1k";
+const $ = id => document.getElementById(id);
+let finalResult = "";
+let isProcessing = false;
+let isDownloading = false;
+
+function limitKey() {
+  return LIMIT_KEY + "-" + service.path;
+}
+
+function getUsage() {
+  try {
+    const data = JSON.parse(localStorage.getItem(limitKey())) || {};
+    return { count: Math.max(0, Math.floor(Number(data.count) || 0)), resetAt: Number(data.resetAt) || 0 };
+  } catch {
+    return { count: 0, resetAt: 0 };
+  }
+}
+
+function storeUsage(count, resetAt) {
+  try {
+    localStorage.setItem(limitKey(), JSON.stringify({ count, resetAt }));
+  } catch (e) {}
+}
+
+function getUsageCount() {
+  const { count, resetAt } = getUsage();
+  if (count < DAILY_LIMIT) return count;
+  const now = Date.now();
+  if (resetAt && now >= resetAt) {
+    storeUsage(0, 0);
+    return 0;
+  }
+  if (!resetAt || resetAt - now > RESET_MS) storeUsage(count, now + RESET_MS);
+  return count;
+}
+
+function saveUsageCount(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  storeUsage(n, n >= DAILY_LIMIT ? Date.now() + RESET_MS : 0);
+  return n;
+}
+
+function formatSisaWaktu() {
+  const total = Math.max(0, Math.ceil((getUsage().resetAt - Date.now()) / 1000));
+  const p = n => String(n).padStart(2, "0");
+  return p(Math.floor(total / 3600)) + ":" + p(Math.floor(total / 60) % 60) + ":" + p(total % 60);
+}
+
+function isLimitReached() {
+  return getUsageCount() >= DAILY_LIMIT;
+}
+
+function updateLimitUI() {
+  const used = getUsageCount();
+  const reached = used >= DAILY_LIMIT;
+  const left = Math.max(0, DAILY_LIMIT - used);
+  const btn = $("bypassBtn");
+  const limitBox = $("limitBox");
+  const input = $("urlInput");
+  const pasteBtn = $("pasteBtn");
+  const clearBtn = $("clearBtn");
+  const remainEl = $("remainToken");
+
+  if (!btn || !limitBox) return;
+
+  $("dots").innerHTML = Array.from({ length: DAILY_LIMIT }, (_, i) => i < left ? '<i class="on"></i>' : "<i></i>").join("");
+  $("dots").setAttribute("aria-label", "Sisa jatah " + left + " dari " + DAILY_LIMIT);
+
+  if (reached) {
+    btn.style.display = "none";
+    btn.disabled = true;
+    limitBox.style.display = "block";
+    $("countdown").textContent = formatSisaWaktu();
+    if (input) {
+      input.disabled = true;
+      input.placeholder = "Pemakaian habis — tunggu reset 20 jam";
+    }
+    if (pasteBtn) pasteBtn.hidden = true;
+    if (clearBtn) clearBtn.hidden = true;
+    if (remainEl) {
+      remainEl.textContent = service.name + ": habis";
+      remainEl.style.display = "block";
+    }
+  } else {
+    btn.style.display = "";
+    btn.disabled = false;
+    limitBox.style.display = "none";
+    if (input) {
+      input.disabled = false;
+      input.placeholder = service.sample;
+    }
+    if (pasteBtn) pasteBtn.hidden = !!(input && input.value.length > 0);
+    if (clearBtn) clearBtn.hidden = !(input && input.value.length > 0);
+    if (remainEl) {
+      remainEl.textContent = service.name + ": sisa " + left + "x";
+      remainEl.style.display = "block";
+    }
+  }
+}
+
+function setLoading(loading) {
+  const btn = $("bypassBtn");
+  if (!btn) return;
+  if (isLimitReached()) {
+    btn.disabled = true;
+    btn.style.display = "none";
+    $("spinner").style.display = "none";
+    $("btnArrow").style.display = "none";
+    $("btnText").textContent = "Bypass " + service.name;
+    return;
+  }
+  btn.disabled = loading;
+  $("spinner").style.display = loading ? "block" : "none";
+  $("btnArrow").style.display = loading ? "none" : "block";
+  $("btnText").textContent = loading ? "Memproses..." : "Bypass " + service.name;
+}
+
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#ff2e88", "#ffd60a", "#22d3ee", "#a3e635", "#fff"];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement("i");
+    c.style.cssText = "position:fixed;top:-16px;width:10px;height:16px;border:2px solid #17121f;pointer-events:none;z-index:20;left:" + Math.random() * 100 + "vw;background:" + colors[i % colors.length];
+    document.body.appendChild(c);
+    c.animate([{ transform: "none" }, { transform: "translate(" + (Math.random() * 120 - 60) + "px, 105vh) rotate(" + (Math.random() * 900) + "deg)" }],
+      { duration: 1400 + Math.random() * 1200, delay: Math.random() * 300, easing: "ease-in", fill: "forwards" }).onfinish = () => c.remove();
+  }
+}
+
+function setMood(mood) {
+  document.querySelector("section").dataset.mood = mood;
+  if (mood === "fail" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelector("section").animate(
+      [0, -14, 12, -9, 6, -3, 0].map(x => ({ transform: "translateX(" + x + "px)" })), { duration: 450 });
+  }
+}
+
+function showError(message) {
+  setMood("fail");
+  $("errorBox").textContent = message;
+  $("errorBox").style.display = "block";
+}
+
+const RESULT_KEYS = ["destinationUrl", "destination", "resolvedUrl", "finalUrl", "unshortenedUrl",
+  "longUrl", "bypassedUrl", "bypassed", "targetUrl", "target", "link", "url", "result", "data"];
+
+function extractBypassUrl(data, inputUrl) {
+  if (typeof data === "string") {
+    try {
+      const u = new URL(data.trim());
+      const host = u.hostname.toLowerCase();
+      if (!["http:", "https:"].includes(u.protocol)) return "";
+      if (u.href === new URL(inputUrl).href) return "";
+      if (/(^|\.)move2link\.(co|com)$/.test(host)) return "";
+      return u.href;
+    } catch {
+      return "";
+    }
+  }
+  if (!data || typeof data !== "object" || data.success === false || data.status === false) return "";
+  for (const key of RESULT_KEYS) {
+    const found = extractBypassUrl(data[key], inputUrl);
+    if (found) return found;
+  }
+  return "";
+}
+
+async function startBypass() {
+  if (isProcessing) return;
+
+  const btn = $("bypassBtn");
+  const inputEl = $("urlInput");
+  const input = (inputEl && inputEl.value ? inputEl.value : "").trim();
+
+  $("resultBox").style.display = "none";
+  $("errorBox").style.display = "none";
+  $("dlProgress").style.display = "none";
+  $("dlStatus").style.display = "none";
+  finalResult = "";
+
+  if (isLimitReached()) {
+    updateLimitUI();
+    showError("Pemakaian sudah habis (3x). Tunggu reset otomatis 20 jam.");
+    return;
+  }
+
+  if (!input) {
+    showError("Masukkan link terlebih dahulu.");
+    return;
+  }
+
+  try {
+    const parsed = new URL(input);
+    if (!["http:", "https:"].includes(parsed.protocol)) throw new Error();
+  } catch {
+    showError("Link tidak valid. Pastikan diawali dengan http:// atau https://.");
+    return;
+  }
+
+  isProcessing = true;
+  if (btn) btn.disabled = true;
+
+  const usedNow = getUsageCount();
+  if (usedNow >= DAILY_LIMIT) {
+    isProcessing = false;
+    updateLimitUI();
+    showError("Pemakaian sudah habis (3x). Tunggu reset otomatis 20 jam.");
+    return;
+  }
+  setLoading(true);
+  setMood("load");
+
+  try {
+    const base = API_BASE + service.path;
+    const response = service.method === "POST"
+      ? await fetch(base, {
+          method: "POST",
+          headers: { "Accept": "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ url: input })
+        })
+      : await fetch(base + "?url=" + encodeURIComponent(input), {
+          headers: { "Accept": "application/json" }
+        });
+
+    const raw = await response.text();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error("Respons API bukan JSON yang valid.");
+    }
+
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "HTTP " + response.status);
+    }
+
+    if (data.status === false || data.success === false || (data.result && data.result.success === false)) {
+      throw new Error(data.message || data.error || (data.result && (data.result.message || data.result.error)) || "API menolak permintaan bypass.");
+    }
+
+    const result = extractBypassUrl(data, input);
+    if (!result) {
+      throw new Error("URL tujuan " + service.name + " tidak ditemukan. Respons: " + JSON.stringify(data).slice(0, 250));
+    }
+
+    finalResult = result;
+    saveUsageCount(getUsageCount() + 1);
+    setMood("ok");
+    confetti();
+    $("resultUrl").textContent = result;
+    $("resultBox").style.display = "block";
+    if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
+
+  } catch (error) {
+    console.error("LINKFLOW error:", error);
+    if (error instanceof TypeError) {
+      showError("Tidak bisa menghubungi API. Periksa koneksi internet, atau kemungkinan API memblokir permintaan dari browser (CORS).");
+    } else {
+      showError(error.message || "Terjadi kesalahan tidak dikenal.");
+    }
+  } finally {
+    isProcessing = false;
+    setLoading(false);
+    updateLimitUI();
+  }
+}
+
+function selectService(item) {
+  if (isProcessing) return;
+  service = item;
+  setMood("idle");
+  const box = $("services");
+  if (box) {
+    [...box.children].forEach(b => {
+      b.setAttribute("aria-pressed", b.getAttribute("data-path") === item.path ? "true" : "false");
+    });
+  }
+  $("btnText").textContent = "Bypass " + item.name;
+  $("resultBox").style.display = "none";
+  $("errorBox").style.display = "none";
+  finalResult = "";
+  updateLimitUI();
+  if (isLimitReached()) $("countdown").textContent = formatSisaWaktu();
+}
+
+const ICONS = {
+  "Move2Link": '<circle cx="5" cy="12" r="2"/><path d="M9 12h11M15 7l5 5-5 5"/>',
+  "Sub2Unlock": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5M12 15v2"/>',
+  "Link2Unlock": '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  "Unshorten": '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+  "Linkvertise": '<path d="M13 2L5 14h6l-1 8 9-12h-6z"/>',
+  "Rekonise": '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 0 1 0 6M18 15c2 .8 3 2.5 3 5"/>'
+};
+
+// Bersihkan dulu supaya tidak dobel kalau script jalan 2x
+(function initServices() {
+  const box = $("services");
+  if (!box) return;
+  box.innerHTML = "";
+  SERVICES.forEach(item => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "svc";
+    b.style.setProperty("--c", item.color);
+    b.title = item.name;
+    b.setAttribute("aria-label", item.name);
+    b.setAttribute("data-path", item.path);
+    b.innerHTML = '<span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[item.name] || "") + '</svg></span><span>' + item.name + '</span>';
+    if (item.domain) {
+      const img = new Image();
+      img.alt = "";
+      img.onload = () => b.querySelector(".logo").replaceChildren(img);
+      img.src = "https://www.google.com/s2/favicons?sz=128&domain=" + item.domain;
+    }
+    b.addEventListener("click", () => selectService(item));
+    box.appendChild(b);
+  });
+  selectService(service);
+})();
+
+$("bypassBtn").addEventListener("click", startBypass);
+$("urlInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") startBypass();
+});
+
+$("copyBtn").addEventListener("click", async () => {
+  if (!finalResult) return;
+  try {
+    await navigator.clipboard.writeText(finalResult);
+    $("copyBtn").textContent = "Berhasil disalin";
+    setTimeout(() => $("copyBtn").textContent = "Salin Link", 1500);
+  } catch {
+    showError("Gagal menyalin link. Salin secara manual dari kotak hasil.");
+  }
+});
+
+$("openBtn").addEventListener("click", () => {
+  if (!finalResult) return;
+  // Android (browser/PWA): buka hasil langsung di aplikasi Google Chrome
+  if (/Android/i.test(navigator.userAgent) && !isNative) {
+    const u = new URL(finalResult);
+    location.href = "intent://" + u.href.slice(u.protocol.length + 2) +
+      "#Intent;scheme=" + u.protocol.slice(0, -1) +
+      ";package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(u.href) + ";end";
+    return;
+  }
+  // APK / perangkat lain: buka di browser bawaan
+  window.open(finalResult, "_blank", "noopener,noreferrer");
+});
+
+
+/* ========== CAPACITOR NATIVE BRIDGE ========== */
+const Cap = window.Capacitor || {};
+const CapPlugins = Cap.Plugins || {};
+const isNative = !!(Cap.isNativePlatform && Cap.isNativePlatform());
+
+async function saveFileNative(blob, filename) {
+  const Filesystem = CapPlugins.Filesystem || (Cap.Filesystem);
+  if (!Filesystem) throw new Error("Filesystem plugin tidak tersedia");
+
+  // Convert blob to base64
+  const base64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const dataUrl = reader.result;
+      const b64 = dataUrl.split(",")[1];
+      resolve(b64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+
+  // Simpan ke folder Download/LINKFLOW DOWNLOAD
+  // Directory.ExternalStorage atau Directory.Documents tergantung versi
+  const Directory = Filesystem.Directory || {
+    ExternalStorage: "EXTERNAL_STORAGE",
+    Documents: "DOCUMENTS",
+    Data: "DATA",
+    Cache: "CACHE",
+    External: "EXTERNAL"
+  };
+
+  // Coba beberapa lokasi (urutan prioritas)
+  const tries = [
+    { path: "Download/LINKFLOW DOWNLOAD/" + filename, directory: Directory.ExternalStorage || "EXTERNAL_STORAGE" },
+    { path: "LINKFLOW DOWNLOAD/" + filename, directory: Directory.ExternalStorage || "EXTERNAL_STORAGE" },
+    { path: "Download/" + filename, directory: Directory.ExternalStorage || "EXTERNAL_STORAGE" },
+    { path: "LINKFLOW DOWNLOAD/" + filename, directory: Directory.Documents || "DOCUMENTS" },
+    { path: filename, directory: Directory.Documents || "DOCUMENTS" }
+  ];
+
+  let lastErr = null;
+  for (const t of tries) {
+    try {
+      // Pastikan folder ada
+      const folderPath = t.path.includes("/") ? t.path.split("/").slice(0, -1).join("/") : "";
+      if (folderPath) {
+        try {
+          await Filesystem.mkdir({
+            path: folderPath,
+            directory: t.directory,
+            recursive: true
+          });
+        } catch (e) { /* folder mungkin sudah ada */ }
+      }
+
+      const result = await Filesystem.writeFile({
+        path: t.path,
+        data: base64,
+        directory: t.directory,
+        recursive: true
+      });
+
+      // Coba scan ke MediaStore biar muncul di Galeri (kalau plugin support)
+      try {
+        if (Filesystem.scanFile) {
+          await Filesystem.scanFile({ path: result.uri || t.path });
+        }
+      } catch (e) {}
+
+      return { ok: true, path: t.path, uri: result.uri || result.path || t.path };
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error("Gagal menyimpan file ke storage");
+}
+
+/* ========== DOWNLOAD LANGSUNG DI DALAM APP (tanpa buka Chrome) ========== */
+/* Nama file selalu diawali LINKFLOW_ supaya mudah dicari di folder Download */
+function getFilenameFromUrl(url, contentType) {
+
+  const extMap = {
+    "application/pdf": ".pdf",
+    "application/zip": ".zip",
+    "application/x-zip-compressed": ".zip",
+    "application/x-rar-compressed": ".rar",
+    "application/vnd.android.package-archive": ".apk",
+    "application/vnd.rar": ".rar",
+    "video/mp4": ".mp4",
+    "video/x-matroska": ".mkv",
+    "audio/mpeg": ".mp3",
+    "audio/mp4": ".m4a",
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "application/octet-stream": ".bin",
+    "text/plain": ".txt",
+    "application/json": ".json"
+  };
+
+  let name = "";
+  try {
+    const u = new URL(url);
+    name = u.pathname.split("/").pop() || "";
+    name = decodeURIComponent(name).split("?")[0].split("#")[0];
+  } catch (e) {}
+
+  // Bersihkan nama file
+  name = name.replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").trim();
+
+  if (!name || name === "/" || !name.includes(".")) {
+    const ext = extMap[contentType] || ".bin";
+    name = "file_" + Date.now() + ext;
+  }
+
+  // Pastikan selalu diawali LINKFLOW_
+  if (!name.toUpperCase().startsWith("LINKFLOW_")) {
+    name = "LINKFLOW_" + name;
+  }
+
+  // Batasi panjang nama file
+  if (name.length > 120) {
+    const lastDot = name.lastIndexOf(".");
+    const ext = lastDot > 0 ? name.slice(lastDot) : "";
+    name = name.slice(0, 100) + ext;
+  }
+
+  return name;
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1048576).toFixed(1) + " MB";
+}
+
+async function downloadFileDirect() {
+  if (!finalResult || isDownloading) return;
+
+  isDownloading = true;
+  const btn = $("downloadBtn");
+  const progress = $("dlProgress");
+  const bar = $("dlBar");
+  const status = $("dlStatus");
+
+  btn.disabled = true;
+  btn.textContent = "Mengunduh...";
+  progress.style.display = "block";
+  status.style.display = "block";
+  status.textContent = "Menghubungkan ke server...";
+  bar.style.width = "5%";
+
+  try {
+    // Fetch file langsung di dalam app (tanpa buka Chrome)
+    const response = await fetch(finalResult, {
+      method: "GET",
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "follow"
+    });
+
+    if (!response.ok) {
+      throw new Error("Server menolak unduhan (HTTP " + response.status + ")");
+    }
+
+    const contentType = (response.headers.get("content-type") || "application/octet-stream").split(";")[0].trim();
+    const contentLength = Number(response.headers.get("content-length")) || 0;
+    const filename = getFilenameFromUrl(finalResult, contentType);
+
+    // Baca stream + tampilkan progress
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.length;
+
+      if (contentLength > 0) {
+        const pct = Math.min(99, Math.round((received / contentLength) * 100));
+        bar.style.width = pct + "%";
+        status.textContent = "Mengunduh... " + pct + "%  •  " + formatBytes(received) + " / " + formatBytes(contentLength);
+      } else {
+        bar.style.width = Math.min(90, 10 + (received / 500000) * 80) + "%";
+        status.textContent = "Mengunduh... " + formatBytes(received);
+      }
+    }
+
+    bar.style.width = "100%";
+    status.textContent = "Menyimpan file...";
+
+    const blob = new Blob(chunks, { type: contentType });
+
+    // 1) Coba simpan via Capacitor Filesystem (native APK)
+    if (isNative) {
+      try {
+        status.textContent = "Menyimpan ke LINKFLOW DOWNLOAD...";
+        const saved = await saveFileNative(blob, filename);
+        status.innerHTML = "✓ Selesai!<br><small style='color:#5ff0b2'>File: " + filename +
+          "<br>Folder: LINKFLOW DOWNLOAD<br>" + (saved.uri ? ("Path: " + saved.uri) : "") + "</small>";
+        if (navigator.vibrate) navigator.vibrate([40, 30, 40, 30, 80]);
+        // Haptics native
+        try {
+          const Haptics = CapPlugins.Haptics || Cap.Haptics;
+          if (Haptics && Haptics.notification) await Haptics.notification({ type: "SUCCESS" });
+        } catch (e) {}
+        return;
+      } catch (nativeErr) {
+        console.warn("Native save gagal, fallback blob:", nativeErr);
+        status.textContent = "Native gagal, coba metode browser...";
+      }
+    }
+
+    // 2) Fallback: blob download (browser / WebView biasa)
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = filename;
+    a.style.display = "none";
+    a.setAttribute("download", filename);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+
+    status.innerHTML = "✓ Selesai!<br><small style='color:#5ff0b2'>File: " + filename +
+      "<br>Lokasi: folder Download HP kamu</small>";
+    if (navigator.vibrate) navigator.vibrate([40, 30, 40, 30, 80]);
+
+  } catch (err) {
+    console.error("Download error:", err);
+
+    // Fallback khusus APK / WebView: kirim ke downloader sistem
+    status.textContent = "Mencoba metode APK...";
+    try {
+      const filename = getFilenameFromUrl(finalResult, "application/octet-stream");
+
+      // Metode 1: anchor dengan download attribute
+      const a = document.createElement("a");
+      a.href = finalResult;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      // Metode 2: iframe (beberapa WebView menangkap ini)
+      setTimeout(() => {
+        try {
+          const iframe = document.createElement("iframe");
+          iframe.style.display = "none";
+          iframe.src = finalResult;
+          document.body.appendChild(iframe);
+          setTimeout(() => iframe.remove(), 3000);
+        } catch (e) {}
+      }, 300);
+
+      status.innerHTML = "✓ Link dikirim ke downloader sistem<br><small>Cek notifikasi / folder Download</small>";
+    } catch (e2) {
+      status.textContent = "Gagal mengunduh. Coba Salin Link lalu unduh manual.";
+      showError("Download gagal: " + (err.message || "jaringan/CORS") + ". Gunakan Salin Link.");
+    }
+  } finally {
+    isDownloading = false;
+    btn.disabled = false;
+    btn.textContent = "Download";
+    // Progress bar tetap terlihat 5 detik supaya user baca pesan sukses
+    setTimeout(() => {
+      if (!isDownloading) {
+        // progress.style.display = "none";  // biarkan tetap terlihat
+      }
+    }, 6000);
+  }
+}
+
+$("downloadBtn").addEventListener("click", downloadFileDirect);
+
+/* Bagikan */
+$("shareBtn").addEventListener("click", async () => {
+  if (!finalResult) return;
+  if (navigator.share) {
+    try {
+      await navigator.share({ url: finalResult, title: "Link dari LINKFLOW" });
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(finalResult), "_blank", "noopener,noreferrer");
+});
+
+/* Countdown */
+let wasLocked = isLimitReached();
+setInterval(() => {
+  const locked = isLimitReached();
+  if (locked) {
+    $("countdown").textContent = formatSisaWaktu();
+  } else if (wasLocked) {
+    $("errorBox").style.display = "none";
+    updateLimitUI();
+  }
+  wasLocked = locked;
+}, 1000);
+
+const joinBtn = $("joinChannelBtn");
+if (joinBtn && ADMIN_CHANNEL_URL) {
+  joinBtn.href = ADMIN_CHANNEL_URL;
+}
+
+updateLimitUI();
+
+/* Tempel & Hapus */
+const field = $("urlInput");
+function syncButtons() {
+  $("pasteBtn").hidden = field.disabled || !!field.value;
+  $("clearBtn").hidden = field.disabled || !field.value;
+}
+field.addEventListener("input", syncButtons);
+$("pasteBtn").addEventListener("click", async () => {
+  try {
+    field.value = (await navigator.clipboard.readText()).trim();
+    field.dispatchEvent(new Event("input"));
+  } catch (e) {
+    showError("Izin clipboard ditolak. Tempel manual di kolom link.");
+    field.focus();
+  }
+});
+$("clearBtn").addEventListener("click", () => {
+  field.value = "";
+  syncButtons();
+  field.focus();
+});
+
+/* Gelombang sentuhan */
+document.addEventListener("pointerdown", e => {
+  const btn = e.target.closest("button, #joinChannelBtn");
+  if (!btn || btn.disabled) return;
+  const r = btn.getBoundingClientRect();
+  const w = document.createElement("span");
+  w.className = "wave";
+  w.style.left = (e.clientX - r.left) + "px";
+  w.style.top = (e.clientY - r.top) + "px";
+  btn.appendChild(w);
+  setTimeout(() => w.remove(), 600);
+});
+
+/* Gelembung sentuhan */
+document.addEventListener("pointerdown", e => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 5; i++) {
+    const b = document.createElement("i"), size = 10 + Math.random() * 16;
+    b.style.cssText = "position:fixed;border:2px solid #17121f;border-radius:50%;background:#fff9;pointer-events:none;z-index:30;width:" + size + "px;height:" + size + "px;left:" + (e.clientX - size / 2) + "px;top:" + (e.clientY - size / 2) + "px";
+    document.body.appendChild(b);
+    b.animate([{ transform: "scale(.3)", opacity: 1 }, { transform: "translate(" + (Math.random() * 80 - 40) + "px," + (-50 - Math.random() * 70) + "px)", opacity: 0 }],
+      { duration: 600 + Math.random() * 300, easing: "ease-out", fill: "forwards" }).onfinish = () => b.remove();
+  }
+});
+
+/* Suara */
+let audio;
+function beep(from, to, time) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  audio = audio || new Ctx();
+  if (audio.state === "suspended") audio.resume();
+  const osc = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime;
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + time);
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + time);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + time);
+}
+/* Bunyi gelembung: nada naik cepat, sedikit acak tiap sentuhan */
+document.addEventListener("click", e => {
+  const base = 280 + Math.random() * 160;
+  if (e.target.closest("#bypassBtn")) {
+    beep(base, base * 3, 0.12);
+    setTimeout(() => beep(base * 1.4, base * 4, 0.1), 90);
+  } else beep(base, base * 2.8, 0.1);
+});
+
+/* Deteksi otomatis layanan */
+const HOSTS = {
+  "Move2Link": ["move2link.co", "move2link.com"],
+  "Sub2Unlock": ["sub2unlock.com", "sub2unlock.net", "sub2unlock.io"],
+  "Link2Unlock": ["link2unlock.com"],
+  "Unshorten": ["bit.ly", "tinyurl.com", "t.co", "cutt.ly", "is.gd", "s.id"],
+  "Linkvertise": ["linkvertise.com", "link-to.net", "link-hub.net", "direct-link.net", "link-target.net", "link-center.net", "file-link.net", "up-to-down.net"],
+  "Rekonise": ["rekonise.com"]
+};
+function detectService() {
+  let host;
+  try { host = new URL($("urlInput").value.trim()).hostname.toLowerCase(); } catch (e) { return; }
+  const found = SERVICES.find(item => HOSTS[item.name] && HOSTS[item.name].some(d => host === d || host.endsWith("." + d)));
+  if (found && found !== service) selectService(found);
+}
+$("urlInput").addEventListener("input", detectService);
+
+/* Cegah zoom di iOS saat double-tap */
+document.addEventListener("gesturestart", e => e.preventDefault());
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
